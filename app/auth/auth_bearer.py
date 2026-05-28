@@ -1,8 +1,12 @@
 from fastapi.security import HTTPBearer, HTTPAuthorizationCredentials
 from fastapi import Request, HTTPException
 from jose import jwt, JWTError
+import os
+from dotenv import load_dotenv
 
-SECRET_KEY = "mysecretkey"
+load_dotenv()
+
+SECRET_KEY = os.getenv("SECRET_KEY")
 
 class JWTBearer(HTTPBearer):
 
@@ -13,6 +17,7 @@ class JWTBearer(HTTPBearer):
         if credentials:
 
             try:
+
                 jwt.decode(
                     credentials.credentials,
                     SECRET_KEY,
@@ -22,12 +27,8 @@ class JWTBearer(HTTPBearer):
                 return credentials.credentials
 
             except JWTError:
+
                 raise HTTPException(
                     status_code=403,
                     detail="Invalid token"
                 )
-
-        raise HTTPException(
-            status_code=403,
-            detail="Invalid authorization"
-        )
